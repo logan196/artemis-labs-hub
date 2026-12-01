@@ -145,12 +145,21 @@ labs.append(dict(id="thakor", name="Thakor Lab", pi="Avnesh Thakor", dept=None, 
 ]))
 
 labs.append(dict(id="walsh", name="Walsh Lab", pi="Christopher A. Walsh, MD, PhD", dept="Division of Genetics and Genomics", inst="bch", focus="Human cortex development", reports=[
- dict(id="volume", title="Fetal cortex volume viewer", kind="Volume viewer", icon="volume", overline="Human cortex development",
-      desc="Public MERFISH section UMB5900 BA17 in a WebGL volume viewer.", url=None, space=None, status="coming-soon",
-      accession="Zenodo 10.5281/zenodo.14422018", citation="Qian et al., Nature 2025", subject="Human fetal visual cortex, gestational week 34",
-      stats=[dict(value="240,659", label="cells in the section"), dict(value="GW34", label="gestational week")],
-      pills=[dict(label="MERFISH", on=True), dict(label="Authors' cell types", on=True), dict(label="3D volume view", on=True), dict(label="Your unpublished cohorts", on=False)],
-      note="Coming soon."),
+ dict(id="section", title="GW34 visual cortex section", kind="Interactive viewer", icon="volume",
+      overline="Human cortex development",
+      desc="The published MERFISH section UMB5900 BA17 - every cell, every label, every panel gene - as a WebGL instrument.",
+      url="https://claude.ai/code/artifact/c833e148-6457-4954-9df9-e5e62bfc2e1f", space=None, status="live",
+      accession="Zenodo 10.5281/zenodo.14422018", citation="Qian et al., Nature 644, 153-163 (2025)",
+      subject="Human fetal visual cortex, gestational week 34",
+      # NB: obsm["spatial"] in this file is 2D. There is no volume and no V1/V2 border
+      # (nearest V1-V2 cell = 1,517 um). Do not reinstate a "3D volume view" claim.
+      stats=[dict(value="240,659", label="cells in the section"),
+             dict(value="300", label="genes in the panel"),
+             dict(value="GW34", label="gestational week")],
+      pills=[dict(label="MERFISH", on=True), dict(label="Authors' cell types", on=True),
+             dict(label="Cortical-depth axis", on=True), dict(label="300-gene in-situ painting", on=True),
+             dict(label="Your unpublished cohorts", on=False)],
+      note="Built from public data. Private link - share before sending."),
 ]))
 
 # Kusminski / Scherer: a delivered client engagement (not a public-data demo). Titles and descriptions
@@ -297,12 +306,21 @@ labs.append(dict(id="thakor", name="Thakor Lab", pi="Avnesh Thakor", dept=None, 
 ]))
 
 labs.append(dict(id="walsh", name="Walsh Lab", pi="Christopher A. Walsh, MD, PhD", dept="Division of Genetics and Genomics", inst="bch", focus="Human cortex development", reports=[
- dict(id="volume", title="Fetal cortex volume viewer", kind="Volume viewer", icon="volume", overline="Human cortex development",
-      desc="Public MERFISH section UMB5900 BA17 in a WebGL volume viewer.", url=None, space=None, status="coming-soon",
-      accession="Zenodo 10.5281/zenodo.14422018", citation="Qian et al., Nature 2025", subject="Human fetal visual cortex, gestational week 34",
-      stats=[dict(value="240,659", label="cells in the section"), dict(value="GW34", label="gestational week")],
-      pills=[dict(label="MERFISH", on=True), dict(label="Authors' cell types", on=True), dict(label="3D volume view", on=True), dict(label="Your unpublished cohorts", on=False)],
-      note="Coming soon."),
+ dict(id="section", title="GW34 visual cortex section", kind="Interactive viewer", icon="volume",
+      overline="Human cortex development",
+      desc="The published MERFISH section UMB5900 BA17 - every cell, every label, every panel gene - as a WebGL instrument.",
+      url="https://claude.ai/code/artifact/c833e148-6457-4954-9df9-e5e62bfc2e1f", space=None, status="live",
+      accession="Zenodo 10.5281/zenodo.14422018", citation="Qian et al., Nature 644, 153-163 (2025)",
+      subject="Human fetal visual cortex, gestational week 34",
+      # NB: obsm["spatial"] in this file is 2D. There is no volume and no V1/V2 border
+      # (nearest V1-V2 cell = 1,517 um). Do not reinstate a "3D volume view" claim.
+      stats=[dict(value="240,659", label="cells in the section"),
+             dict(value="300", label="genes in the panel"),
+             dict(value="GW34", label="gestational week")],
+      pills=[dict(label="MERFISH", on=True), dict(label="Authors' cell types", on=True),
+             dict(label="Cortical-depth axis", on=True), dict(label="300-gene in-situ painting", on=True),
+             dict(label="Your unpublished cohorts", on=False)],
+      note="Built from public data. Private link - share before sending."),
 ]))
 
 # Kusminski / Scherer: a delivered client engagement (not a public-data demo). Titles and descriptions
