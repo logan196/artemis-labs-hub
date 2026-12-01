@@ -148,7 +148,7 @@ labs.append(dict(id="walsh", name="Walsh Lab", pi="Christopher A. Walsh, MD, PhD
  dict(id="section", title="GW34 visual cortex section", kind="Interactive viewer", icon="volume",
       overline="Human cortex development",
       desc="The published MERFISH section UMB5900 BA17 - every cell, every label, every panel gene - as a WebGL instrument.",
-      url="https://claude.ai/code/artifact/c833e148-6457-4954-9df9-e5e62bfc2e1f", space=None, status="live",
+      url="https://logan-9726-artemis-walsh-cortex.static.hf.space/", space="https://huggingface.co/spaces/logan-9726/artemis-walsh-cortex", status="live",
       accession="Zenodo 10.5281/zenodo.14422018", citation="Qian et al., Nature 644, 153-163 (2025)",
       subject="Human fetal visual cortex, gestational week 34",
       # NB: obsm["spatial"] in this file is 2D. There is no volume and no V1/V2 border
@@ -159,7 +159,7 @@ labs.append(dict(id="walsh", name="Walsh Lab", pi="Christopher A. Walsh, MD, PhD
       pills=[dict(label="MERFISH", on=True), dict(label="Authors' cell types", on=True),
              dict(label="Cortical-depth axis", on=True), dict(label="300-gene in-situ painting", on=True),
              dict(label="Your unpublished cohorts", on=False)],
-      note="Built from public data. Private link - share before sending."),
+      note="Public. Built from public data; makes no claim on the lab's own cohorts."),
 ]))
 
 # Kusminski / Scherer: a delivered client engagement (not a public-data demo). Titles and descriptions
@@ -309,7 +309,7 @@ labs.append(dict(id="walsh", name="Walsh Lab", pi="Christopher A. Walsh, MD, PhD
  dict(id="section", title="GW34 visual cortex section", kind="Interactive viewer", icon="volume",
       overline="Human cortex development",
       desc="The published MERFISH section UMB5900 BA17 - every cell, every label, every panel gene - as a WebGL instrument.",
-      url="https://claude.ai/code/artifact/c833e148-6457-4954-9df9-e5e62bfc2e1f", space=None, status="live",
+      url="https://logan-9726-artemis-walsh-cortex.static.hf.space/", space="https://huggingface.co/spaces/logan-9726/artemis-walsh-cortex", status="live",
       accession="Zenodo 10.5281/zenodo.14422018", citation="Qian et al., Nature 644, 153-163 (2025)",
       subject="Human fetal visual cortex, gestational week 34",
       # NB: obsm["spatial"] in this file is 2D. There is no volume and no V1/V2 border
@@ -320,7 +320,7 @@ labs.append(dict(id="walsh", name="Walsh Lab", pi="Christopher A. Walsh, MD, PhD
       pills=[dict(label="MERFISH", on=True), dict(label="Authors' cell types", on=True),
              dict(label="Cortical-depth axis", on=True), dict(label="300-gene in-situ painting", on=True),
              dict(label="Your unpublished cohorts", on=False)],
-      note="Built from public data. Private link - share before sending."),
+      note="Public. Built from public data; makes no claim on the lab's own cohorts."),
 ]))
 
 # Kusminski / Scherer: a delivered client engagement (not a public-data demo). Titles and descriptions
