@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Artemis · Scherer Project 2</title>
+<link rel="icon" href="assets/marks/artemis_mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0B1F2A;--brand:#1F6F78;--brand-2:#3E7F87;--paper:#F4F8F8;--card:#fff;--mut:#55707A;--line:#D9E6E7;--err:#B3362B;--serif:"Source Serif 4",Georgia,serif;--sans:Inter,system-ui,sans-serif}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--sans)}
+.lockwrap{min-height:100vh;display:grid;place-items:center;padding:24px}
+.lock{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:34px;max-width:420px;width:100%;box-shadow:0 1px 2px rgba(11,31,42,.06)}
+.mono{width:44px;height:44px;border-radius:14px;background:var(--brand);color:#fff;display:grid;place-items:center;font:700 24px var(--serif);margin-bottom:14px}
+.eyebrow{font:600 11px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+h1{font:700 26px var(--serif);letter-spacing:-.015em;margin:8px 0 6px}
+p{color:var(--mut);margin:0 0 18px}
+input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;margin-bottom:10px}
+button{width:100%;padding:11px;border:0;border-radius:8px;background:var(--brand);color:#fff;font:600 15px var(--sans);cursor:pointer}
+button:hover{background:var(--brand-2)}
+button.ghost{background:#fff;border:1px solid var(--line);color:var(--ink);margin-top:8px}
+.err{color:var(--err);font-size:13px;min-height:18px;margin:6px 0 0}
+.hid{display:none}
+</style>
+</head>
+<body>
+<div class="lockwrap" id="lockwrap"><div class="lock">
+  <div class="mono">A</div>
+  <div class="eyebrow">Artemis Biolabs · Scherer / Kusminski</div>
+  <h1>Project 2 tracker is locked.</h1>
+  <p>Same key as the hub. Unlocking the hub in this tab unlocks this page too.</p>
+  <button id="touchbtn" class="hid">Unlock with Touch&nbsp;ID</button>
+  <input id="pw" type="password" placeholder="Hub password" autocomplete="current-password">
+  <button id="gobtn">Unlock</button>
+  <button id="recbtn" class="ghost">Use recovery key instead</button>
+  <input id="rec" class="hid" type="password" placeholder="Paste 64-character recovery key">
+  <div class="err" id="err"></div>
+</div></div>
+<script type="module">
+import { b64, hex, fetchKeywrap, fetchPasswrap, assertPRF, deriveKEK,
+         unwrapMaster, unwrapWithPassword, remember } from "./assets/lock.js";
+
+const err = (m) => document.getElementById("err").textContent = m || "";
+
+async function decryptTracker(masterRaw) {
+  const env = await (await fetch("data/scherer.enc.json", { cache: "no-store" })).json();
+  const key = await crypto.subtle.importKey("raw", masterRaw, "AES-GCM", false, ["decrypt"]);
+  const pt = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: b64.dec(env.iv) }, key, b64.dec(env.ct));
+  return new TextDecoder().decode(pt);
+}
+
+async function show(masterRaw) {
+  const page = await decryptTracker(masterRaw);   // throws on wrong key
+  remember(masterRaw);                          // same sessionStorage slot as the hub
+  document.open(); document.write(page); document.close();
+}
+
+// resume if this tab already unlocked the hub
+const cached = (() => { try { return sessionStorage.getItem("artemis_hub_mk"); } catch { return null; } })();
+if (cached && /^[0-9a-f]{64}$/i.test(cached)) show(hex.dec(cached)).catch(() => {});
+
+const [keywrap, passwrap] = await Promise.all([fetchKeywrap(), fetchPasswrap()]);
+
+if (keywrap) {
+  const tb = document.getElementById("touchbtn");
+  tb.classList.remove("hid");
+  tb.onclick = async () => {
+    err("");
+    try { await show(await unwrapMaster(await deriveKEK(await assertPRF(keywrap)), keywrap)); }
+    catch { err("Touch ID failed — use the password."); }
+  };
+}
+
+document.getElementById("gobtn").onclick = async () => {
+  err("");
+  const raw = document.getElementById("pw").value;
+  if (!raw) return err("Enter the password.");
+  if (!passwrap) return err("No password is enrolled — use the recovery key.");
+  const variants = [raw, raw.toLowerCase(),
+    raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase(), raw.toUpperCase()];
+  for (const v of variants) {
+    try { return await show(await unwrapWithPassword(v, passwrap)); } catch {}
+  }
+  err("That password doesn&#39;t unlock this tracker.");
+};
+document.getElementById("pw").addEventListener("keydown",
+  (e) => e.key === "Enter" && document.getElementById("gobtn").click());
+
+document.getElementById("recbtn").onclick = () => {
+  const rec = document.getElementById("rec");
+  rec.classList.toggle("hid");
+  rec.onkeydown = async (e) => {
+    if (e.key !== "Enter") return;
+    err("");
+    const h = rec.value.trim();
+    if (!/^[0-9a-f]{64}$/i.test(h)) return err("Recovery key is 64 hex characters.");
+    try { await show(hex.dec(h)); } catch { err("That key doesn't decrypt the tracker."); }
+  };
+};
+</script>
+</body>
+</html>
