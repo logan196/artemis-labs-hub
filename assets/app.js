@@ -1,6 +1,6 @@
 // Artemis Biolabs client hub. Hash routes: #/  #/lab/<id>  #/lab/<id>/<report>
 // Content is encrypted at rest (data/payload.enc.json); see assets/lock.js.
-import * as LOCK from "./lock.js?v=3";
+import * as LOCK from "./lock.js?v=4";
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const main = $("#main");

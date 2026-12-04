@@ -89,7 +89,7 @@ export async function unwrapWithPassword(pw, passwrap) {
 }
 
 export async function decryptPayload(masterRaw) {
-  const env = await (await fetch("data/payload.enc.json")).json();
+  const env = await (await fetch("data/payload.enc.json", { cache: "no-store" })).json();
   const key = await crypto.subtle.importKey("raw", masterRaw, "AES-GCM", false, ["decrypt"]);
   const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64.dec(env.iv) }, key, b64.dec(env.ct));
   return JSON.parse(new TextDecoder().decode(pt));
