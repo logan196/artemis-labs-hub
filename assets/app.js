@@ -41,7 +41,7 @@ function hub() {
   main.innerHTML = `<section class="page"><div class="head"><p class="over">Client hub</p><h1>All labs</h1><p class="sub">Every lab and the work we built for it.</p></div>
     <div class="list">${DATA.labs.map((L, i) => {
       const n = liveCount(L);
-      return `<a class="row" style="--i:${i}" href="#/lab/${L.id}"><img class="av" src="${esc(L.photo)}" alt="" width="36" height="36" loading="lazy" decoding="async">
+      return `<a class="row" style="--i:${i}" href="#/lab/${L.id}"><img class="av" src="${esc(L.photo || L.institution.logoMark || "assets/marks/artemis_mark.svg")}" alt="" width="36" height="36" loading="lazy" decoding="async">
         <span class="t"><h3>${esc(L.name)}${n ? "" : '<span class="tag">Soon</span>'}</h3><p>${esc(L.institution.name)} · ${n ? plural(n, "report") : "Coming soon"}</p></span><span class="arr">${I.arrow}</span></a>`;
     }).join("")}</div>${renderingsBlock(null)}</section>${footer()}`;
 }
@@ -54,7 +54,7 @@ function lab(L) {
       <span class="t"><h3>${esc(r.title)}${r.archived ? '<span class="tag">Archived</span>' : r.status !== "live" ? '<span class="tag">Under construction</span>' : ""}</h3><p>${esc(r.desc)}${r.archivedNote ? ` <em>${esc(r.archivedNote)}</em>` : ""}</p></span><span class="arr">${I.arrow}</span></a>`;
   main.innerHTML = `<section class="page">
     <nav class="crumb" aria-label="Breadcrumb"><a href="#/">All labs</a><i>/</i><span>${esc(L.name)}</span></nav>
-    <span class="lablogo${inst.wide ? "" : " sq"}"><img src="${esc(inst.wide ? inst.logo : inst.logoMark)}" alt="${esc(inst.name)} logo"></span>
+    <span class="lablogo${inst.wide ? "" : " sq"}"><img src="${esc((inst.wide ? inst.logo : inst.logoMark) || "assets/marks/artemis_mark.svg")}" alt="${esc(inst.name)} logo"></span>
     <div class="head"><p class="over">Reports</p><h1>${esc(L.name)}</h1>
       <p class="meta"><span>${esc(L.dept || inst.name)}</span><span>${n ? plural(n, "report") : "Coming soon"}</span></p>
       ${L.note ? `<p class="lnote">${esc(L.note)}</p>` : ""}</div>
@@ -88,7 +88,7 @@ async function report(L, r) {
         <div class="pills">${pills.map(p => `<span class="pill"><i></i>${esc(p.label)}</span>`).join("")}</div>
         <div class="ctas">${live ? `<a class="btn" id="openBtn" href="${esc(r.url)}" target="_blank" rel="${ext(r)}">Open the ${r.kind === "Walkthrough" ? "walkthrough" : r.kind === "Briefing" ? "briefing" : "report"} ${I.arrow}</a>` : `<a class="btn" aria-disabled="true">Coming soon</a>`}
           <a class="lnk" href="${DATA.booking}" target="_blank" rel="noopener">Book a call</a></div>
-        <p class="fine">${L.client ? esc(L.note) : `Independent demo built from public data. Not affiliated with or endorsed by the ${esc(L.name)}.`}</p>
+        <p class="fine">${L.client ? esc(L.note) : `Independent demo built from public data. Not affiliated with or endorsed by ${L.company ? "" : "the "}${esc(L.name)}.`}</p>
       </div>
     </section>`;
   $("#rsel").onchange = e => { location.hash = `#/lab/${L.id}/${e.target.value}`; };
