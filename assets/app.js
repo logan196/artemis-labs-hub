@@ -50,7 +50,7 @@ function lab(L) {
   document.title = `${L.name} · Artemis Biolabs`;
   const n = liveCount(L), inst = L.institution;
   const current = L.reports.filter(r => !r.archived), archived = L.reports.filter(r => r.archived);
-  const reportRow = (r, i) => `<a class="row${r.archived ? " old" : ""}" style="--i:${i}" href="#/lab/${L.id}/${r.id}"><span class="ico">${I[r.icon] || I.report}</span>
+  const reportRow = (r, i) => `<a class="row${r.archived ? " old" : ""}" style="--i:${i}" href="#/lab/${L.id}/${r.id}">${r.photo ? `<img class="av" src="${esc(r.photo)}" alt="" width="36" height="36" loading="lazy" decoding="async">` : `<span class="ico">${I[r.icon] || I.report}</span>`}
       <span class="t"><h3>${esc(r.title)}${r.archived ? '<span class="tag">Archived</span>' : r.status !== "live" ? '<span class="tag">Under construction</span>' : ""}</h3><p>${esc(r.desc)}${r.archivedNote ? ` <em>${esc(r.archivedNote)}</em>` : ""}</p></span><span class="arr">${I.arrow}</span></a>`;
   main.innerHTML = `<section class="page">
     <nav class="crumb" aria-label="Breadcrumb"><a href="#/">All labs</a><i>/</i><span>${esc(L.name)}</span></nav>

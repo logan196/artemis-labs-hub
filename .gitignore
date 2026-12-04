@@ -2,6 +2,7 @@
 # Private content — lives only locally and inside data/payload.enc.json
 data/labs.json
 data/renderings.json
+data/demo_pi_photos.json
 assets/pi/
 assets/logos/
 assets/hero/
