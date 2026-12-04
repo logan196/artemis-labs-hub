@@ -112,6 +112,7 @@ body.lit .copy{opacity:1;transform:none}
 
 /* renderings (empty until data/renderings.json has items) */
 .rend{margin-top:48px}
+.arch{margin-top:40px}.arch .list{margin-top:14px}.row.old .ico,.row.old .t{opacity:.55;transition:opacity .2s}.row.old:hover .ico,.row.old:hover .t{opacity:.9}.row.old em{font-style:normal;color:var(--faint)}
 .rgal{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
 .rgal figure{margin:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--card)}
 .rgal img,.rgal video{width:100%;aspect-ratio:16/10;object-fit:cover}

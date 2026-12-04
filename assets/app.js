@@ -22,7 +22,7 @@ const I = {
 let DATA, REND = { items: [] }, landing = null, LANDMOD = null;
 
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
-const liveCount = L => L.reports.filter(r => r.status === "live").length;
+const liveCount = L => L.reports.filter(r => r.status === "live" && !r.archived).length;
 function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 1800); }
 const footer = () => `<footer class="foot"><span>Artemis Biolabs. Public-data reports are independent demos, not endorsed by the labs shown.</span><span><a href="${DATA.site}" target="_blank" rel="noopener">artemislabs.bio</a> · <a href="${DATA.booking}" target="_blank" rel="noopener">Book a call</a></span></footer>`;
 const ext = r => r.url && r.url.includes("kusminski") ? "noopener nofollow noreferrer" : "noopener";
@@ -49,14 +49,18 @@ function hub() {
 function lab(L) {
   document.title = `${L.name} · Artemis Biolabs`;
   const n = liveCount(L), inst = L.institution;
+  const current = L.reports.filter(r => !r.archived), archived = L.reports.filter(r => r.archived);
+  const reportRow = (r, i) => `<a class="row${r.archived ? " old" : ""}" style="--i:${i}" href="#/lab/${L.id}/${r.id}"><span class="ico">${I[r.icon] || I.report}</span>
+      <span class="t"><h3>${esc(r.title)}${r.archived ? '<span class="tag">Archived</span>' : r.status !== "live" ? '<span class="tag">Soon</span>' : ""}</h3><p>${esc(r.desc)}${r.archivedNote ? ` <em>${esc(r.archivedNote)}</em>` : ""}</p></span><span class="arr">${I.arrow}</span></a>`;
   main.innerHTML = `<section class="page">
     <nav class="crumb" aria-label="Breadcrumb"><a href="#/">All labs</a><i>/</i><span>${esc(L.name)}</span></nav>
     <span class="lablogo${inst.wide ? "" : " sq"}"><img src="${esc(inst.wide ? inst.logo : inst.logoMark)}" alt="${esc(inst.name)} logo"></span>
     <div class="head"><p class="over">Reports</p><h1>${esc(L.name)}</h1>
       <p class="meta"><span>${esc(L.dept || inst.name)}</span><span>${n ? plural(n, "report") : "Coming soon"}</span></p>
       ${L.note ? `<p class="lnote">${esc(L.note)}</p>` : ""}</div>
-    <div class="list reps">${L.reports.map((r, i) => `<a class="row" style="--i:${i}" href="#/lab/${L.id}/${r.id}"><span class="ico">${I[r.icon] || I.report}</span>
-      <span class="t"><h3>${esc(r.title)}${r.status !== "live" ? '<span class="tag">Soon</span>' : ""}</h3><p>${esc(r.desc)}</p></span><span class="arr">${I.arrow}</span></a>`).join("")}</div>
+    <div class="list reps">${current.map(reportRow).join("")}</div>
+    ${archived.length ? `<section class="arch" id="archive"><p class="over">Archive</p>
+    <div class="list reps">${archived.map((r, i) => reportRow(r, current.length + i)).join("")}</div></section>` : ""}
     ${renderingsBlock(L.id)}</section>${footer()}`;
 }
 
@@ -79,6 +83,7 @@ async function report(L, r) {
       <div class="copy">
         <p class="ov"><span>${esc(L.institution.short)}</span><i></i><span>${esc(L.name)}</span></p>
         <h1>${esc(r.title)}</h1>
+        ${r.archived ? `<p class="subj">Archived: ${esc(r.archivedNote || "superseded")}.</p>` : ""}
         <p class="subj">${esc(r.subject)}${r.citation ? `. ${esc(r.citation)}` : ""}${r.accession && r.accession !== r.citation ? `, ${esc(r.accession)}` : ""}.</p>
         <div class="pills">${pills.map(p => `<span class="pill"><i></i>${esc(p.label)}</span>`).join("")}</div>
         <div class="ctas">${live ? `<a class="btn" id="openBtn" href="${esc(r.url)}" target="_blank" rel="${ext(r)}">Open the ${r.kind === "Walkthrough" ? "walkthrough" : r.kind === "Briefing" ? "briefing" : "report"} ${I.arrow}</a>` : `<a class="btn" aria-disabled="true">Coming soon</a>`}

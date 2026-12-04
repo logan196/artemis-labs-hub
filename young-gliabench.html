@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Artemis · Private documents</title>
+<link rel="icon" href="assets/marks/artemis_mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0B1F2A;--brand:#1F6F78;--brand-2:#3E7F87;--paper:#F4F8F8;--card:#fff;--mut:#55707A;--line:#D9E6E7;--err:#B3362B;--serif:"Source Serif 4",Georgia,serif;--sans:Inter,system-ui,sans-serif}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--sans)}
+.lockwrap{min-height:100vh;display:grid;place-items:center;padding:24px}
+.lock{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:34px;max-width:420px;width:100%;box-shadow:0 1px 2px rgba(11,31,42,.06)}
+.mono{width:44px;height:44px;border-radius:14px;background:var(--brand);color:#fff;display:grid;place-items:center;font:700 24px var(--serif);margin-bottom:14px}
+.eyebrow{font:600 11px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+h1{font:700 26px var(--serif);letter-spacing:-.015em;margin:8px 0 6px}
+p{color:var(--mut);margin:0 0 18px}
+input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;margin-bottom:10px;box-sizing:border-box}
+button{width:100%;padding:11px;border:0;border-radius:8px;background:var(--brand);color:#fff;font:600 15px var(--sans);cursor:pointer}
+button:hover{background:var(--brand-2)}
+button.ghost{background:#fff;border:1px solid var(--line);color:var(--ink);margin-top:8px}
+.err{color:var(--err);font-size:13px;min-height:18px;margin:6px 0 0}
+.hid{display:none}
+.wrap{max-width:760px;margin:0 auto;padding:48px 24px}
+.note{border-left:4px solid #E69F00;background:#FFF8EA;padding:12px 16px;border-radius:0 10px 10px 0;color:var(--ink);font-size:14px}
+.docs{display:grid;gap:12px;margin-top:24px}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;gap:16px;align-items:center}
+.doc .t{flex:1;min-width:0}.doc h3{margin:0 0 4px;font:600 15px var(--sans)}.doc p{margin:0;font-size:13px}
+.doc .acts{display:flex;gap:8px}.doc .acts button{width:auto;padding:8px 14px;font-size:13px}
+.doc .st{font-size:12px;color:var(--mut);min-height:16px;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="lockwrap" id="lockwrap"><div class="lock">
+  <div class="mono">A</div>
+  <div class="eyebrow">Artemis Biolabs · Private</div>
+  <h1>These documents are locked.</h1>
+  <p>Same key as the hub. Unlocking the hub in this tab unlocks this page too.</p>
+  <button id="touchbtn" class="hid">Unlock with Touch&nbsp;ID</button>
+  <input id="pw" type="password" placeholder="Hub password" autocomplete="current-password">
+  <button id="gobtn">Unlock</button>
+  <button id="recbtn" class="ghost">Use recovery key instead</button>
+  <input id="rec" class="hid" type="password" placeholder="Paste 64-character recovery key">
+  <div class="err" id="err"></div>
+</div></div>
+
+<div class="wrap hid" id="docswrap">
+  <div class="eyebrow" id="eyebrow"></div>
+  <h1 id="heading"></h1>
+  <p class="note" id="note"></p>
+  <div class="docs" id="docs"></div>
+  <p style="margin-top:24px;font-size:13px">Each file is decrypted in this browser when you open or download it.
+  <a id="back" href="./">Back to the hub</a></p>
+</div>
+
+<script type="module">
+import { b64, hex, fetchKeywrap, fetchPasswrap, assertPRF, deriveKEK,
+         unwrapMaster, unwrapWithPassword, remember } from "./assets/lock.js";
+
+const $ = (id) => document.getElementById(id);
+const err = (m) => $("err").textContent = m || "";
+let aesKey = null;
+
+async function openBlob(path) {
+  const buf = new Uint8Array(await (await fetch(path, { cache: "no-store" })).arrayBuffer());
+  return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.subarray(0, 12) }, aesKey, buf.subarray(12)));
+}
+
+function docRow(d) {
+  const row = document.createElement("div");
+  row.className = "doc";
+  const t = document.createElement("div"); t.className = "t";
+  const h = document.createElement("h3"); h.textContent = d.title;
+  const p = document.createElement("p"); p.textContent = `${d.desc} PDF, ${(d.bytes / 1048576).toFixed(1)} MB.`;
+  const st = document.createElement("div"); st.className = "st";
+  t.append(h, p, st);
+  const acts = document.createElement("div"); acts.className = "acts";
+  let url = null;
+  const get = async () => {
+    if (url) return url;
+    st.textContent = "Decrypting…";
+    url = URL.createObjectURL(new Blob([await openBlob(`data/young/${d.id}.enc`)], { type: "application/pdf" }));
+    st.textContent = "";
+    return url;
+  };
+  const view = document.createElement("button"); view.textContent = "Open";
+  view.onclick = async () => { const w = window.open("", "_blank"); try { w.location = await get(); } catch { w && w.close(); st.textContent = "Could not decrypt this file."; } };
+  const dl = document.createElement("button"); dl.className = "ghost"; dl.style.marginTop = "0"; dl.textContent = "Download";
+  dl.onclick = async () => {
+    try { const a = document.createElement("a"); a.href = await get(); a.download = d.download; a.click(); }
+    catch { st.textContent = "Could not decrypt this file."; }
+  };
+  acts.append(view, dl);
+  row.append(t, acts);
+  return row;
+}
+
+async function show(masterRaw) {
+  aesKey = await crypto.subtle.importKey("raw", masterRaw, "AES-GCM", false, ["decrypt"]);
+  const manifest = JSON.parse(new TextDecoder().decode(await openBlob("data/young/index.enc")));  // throws on wrong key
+  remember(masterRaw);                                                                          // same sessionStorage slot as the hub
+  // page wording lives in the encrypted manifest so the public repo carries nothing identifying
+  $("eyebrow").textContent = manifest.eyebrow;
+  $("heading").textContent = manifest.heading;
+  $("note").textContent = manifest.note;
+  $("back").href = manifest.back;
+  $("docs").replaceChildren(...manifest.docs.map(docRow));
+  $("lockwrap").classList.add("hid");
+  $("docswrap").classList.remove("hid");
+}
+
+// resume if this tab already unlocked the hub
+const cached = (() => { try { return sessionStorage.getItem("artemis_hub_mk"); } catch { return null; } })();
+if (cached && /^[0-9a-f]{64}$/i.test(cached)) show(hex.dec(cached)).catch(() => {});
+
+const [keywrap, passwrap] = await Promise.all([fetchKeywrap(), fetchPasswrap()]);
+
+if (keywrap) {
+  const tb = $("touchbtn");
+  tb.classList.remove("hid");
+  tb.onclick = async () => {
+    err("");
+    try { await show(await unwrapMaster(await deriveKEK(await assertPRF(keywrap)), keywrap)); }
+    catch { err("Touch ID failed — use the password."); }
+  };
+}
+
+$("gobtn").onclick = async () => {
+  err("");
+  const raw = $("pw").value;
+  if (!raw) return err("Enter the password.");
+  if (!passwrap) return err("No password is enrolled — use the recovery key.");
+  const variants = [raw, raw.toLowerCase(),
+    raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase(), raw.toUpperCase()];
+  for (const v of variants) {
+    try { return await show(await unwrapWithPassword(v, passwrap)); } catch {}
+  }
+  err("That password doesn't unlock these documents.");
+};
+$("pw").addEventListener("keydown", (e) => e.key === "Enter" && $("gobtn").click());
+
+$("recbtn").onclick = () => {
+  const rec = $("rec");
+  rec.classList.toggle("hid");
+  rec.onkeydown = async (e) => {
+    if (e.key !== "Enter") return;
+    err("");
+    const h = rec.value.trim();
+    if (!/^[0-9a-f]{64}$/i.test(h)) return err("Recovery key is 64 hex characters.");
+    try { await show(hex.dec(h)); } catch { err("That key doesn't decrypt these documents."); }
+  };
+};
+</script>
+</body>
+</html>
