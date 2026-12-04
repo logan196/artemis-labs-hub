@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artemis Biolabs</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07060b">
+<link rel="icon" href="assets/marks/artemis_mark.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/InstrumentSerif-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/app.css">
+<style>
+  .hid{display:none}
+  .gate{display:flex;gap:8px;margin-top:28px;max-width:420px}
+  .gate input{flex:1;min-width:0;height:40px;padding:0 14px;border:1px solid var(--line-h);border-radius:var(--r);background:var(--card);color:var(--snow);font:400 14px var(--sans)}
+  .gate input:focus{outline:none;border-color:var(--teal)}
+  .gerr{color:#f87171;font-size:12.5px;margin-top:10px;min-height:1em}
+  .sec{margin-top:40px}
+  .note{color:var(--faint);font-size:12.5px;margin-top:28px;max-width:640px;line-height:1.5}
+  .row .sz{color:var(--faint);font:400 11.5px var(--mono);margin-left:auto;white-space:nowrap;align-self:center}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="https://artemislabs.bio/" aria-label="Artemis Biolabs"><img src="assets/marks/artemis_mark.svg" alt="" width="22" height="22"><b>ARTEMIS</b><span>BIOLABS</span></a>
+  <a class="toplink" href="https://calendly.com/d/d24k-njq-fcd/artemis-biolabs-reanalysis-pilot-scoping" target="_blank" rel="noopener">Book a call</a>
+</header>
+<main id="main" tabindex="-1">
+  <section class="page" id="gatewrap">
+    <div class="head"><p class="over">Private</p><h1>Lab workspace</h1><p class="sub">Enter your lab's password.</p></div>
+    <form class="gate" id="gate" autocomplete="off">
+      <input id="pw" type="password" placeholder="Password" aria-label="Password" autofocus>
+      <button class="btn" type="submit">Open</button>
+    </form>
+    <p class="gerr" id="err" role="alert"></p>
+  </section>
+  <section class="page hid" id="docswrap">
+    <div class="head"><p class="over" id="lab"></p><h1 id="heading"></h1><p class="sub" id="sub"></p></div>
+    <div class="sec"><p class="over">Portals</p><div class="list reps" id="portals"></div></div>
+    <div class="sec"><p class="over">Documents</p><div class="list reps" id="docs"></div></div>
+    <p class="note" id="note"></p>
+  </section>
+</main>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const ICO = '<span class="ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg></span>';
+const SS = "artemis_young_k";
+let key = null, manifest = null;
+
+async function decryptBuf(buf) {
+  const u = new Uint8Array(buf);
+  return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: u.slice(0, 12) }, key, u.slice(12)));
+}
+async function show(raw) {
+  key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+  const r = await fetch("data/young/index.enc", { cache: "no-store" });
+  try { manifest = JSON.parse(new TextDecoder().decode(await decryptBuf(await r.arrayBuffer()))); }
+  catch { throw new Error("manifest could not be read"); }
+  try { sessionStorage.setItem(SS, Array.from(raw, (b) => b.toString(16).padStart(2, "0")).join("")); } catch {}
+  document.title = `${manifest.heading} · Artemis Biolabs`;
+  $("lab").textContent = manifest.lab; $("heading").textContent = manifest.heading;
+  $("sub").textContent = manifest.sub; $("note").textContent = manifest.note;
+  const el = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
+  const icon = () => { const t = document.createElement("template"); t.innerHTML = ICO; return t.content.firstChild; };  // static constant markup
+  const arrow = () => el("span", "arr", "\u2192");
+  const row = (i, title, tag, desc) => {
+    const a = el("a", "row"); a.style.setProperty("--i", i);
+    const t = el("span", "t"); const h = el("h3", null, title); h.append(el("span", "tag", tag));
+    t.append(h, el("p", null, desc)); a.append(icon(), t); return a;
+  };
+  const safeUrl = (u) => { try { const x = new URL(u); return x.protocol === "https:" && /\.hf\.space$|\.github\.io$/.test(x.hostname) ? x.href : null; } catch { return null; } };
+  $("portals").replaceChildren(...manifest.portals.flatMap((p, i) => {
+    const href = safeUrl(p.url); if (!href) return [];
+    const a = row(i, p.title, p.tag, p.desc); a.href = href; a.target = "_blank"; a.rel = "noopener"; a.append(arrow()); return [a];
+  }));
+  $("docs").replaceChildren(...manifest.docs.map((d, i) => {
+    const a = row(i, d.title, "PDF", d.desc); a.href = "#"; a.dataset.k = d.key;
+    a.append(el("span", "sz", `${(d.bytes / 1048576).toFixed(1)} MB`), arrow()); return a;
+  }));
+  $("docs").onclick = async (e) => {
+    const a = e.target.closest("a[data-k]"); if (!a) return; e.preventDefault();
+    const d = manifest.docs.find((x) => x.key === a.dataset.k); const sz = a.querySelector(".sz"); const was = sz.textContent;
+    sz.textContent = "opening…";
+    try {
+      const pdf = await decryptBuf(await (await fetch(`data/young/${d.id}.enc`)).arrayBuffer());
+      const url = URL.createObjectURL(new Blob([pdf], { type: "application/pdf" }));
+      // url is a same-origin blob: created above from decrypted bytes, never from user input
+      const l = document.createElement("a"); l.href = url; l.download = d.download; l.click();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch { sz.textContent = "failed"; return; }
+    sz.textContent = was;
+  };
+  $("gatewrap").classList.add("hid"); $("docswrap").classList.remove("hid");
+}
+
+const cached = (() => { try { return sessionStorage.getItem(SS); } catch { return null; } })();
+if (cached && /^[0-9a-f]{64}$/i.test(cached)) show(Uint8Array.from(cached.match(/../g), (h) => parseInt(h, 16))).catch(() => {});
+
+$("gate").onsubmit = async (e) => {
+  e.preventDefault(); $("err").textContent = "";
+  try {
+    const pj = await (await fetch("data/young/pass.json", { cache: "no-store" })).json();
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode($("pw").value), "PBKDF2", false, ["deriveKey"]);
+    const kek = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: b64(pj.salt), iterations: pj.iter }, base,
+      { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    const raw = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(pj.wrapIv) }, kek, b64(pj.wrappedKey)));
+    await show(raw);
+  } catch { $("err").textContent = "That password didn't work."; }
+};
+</script>
+</body>
+</html>
